@@ -33,16 +33,16 @@ The downside of `NSURLCache` is that its in-memory cache is not very useful beca
 Starting with iOS 7 `NSCache` will no longer remove cached objects automatically unless you explicitly set either its `totalCostLimit` or `countLimit`. The total cost limit is more flexible than the count limit. However, it also requires clients to provide a reasonable cost with which to associate the cached objects, or else `NSCache` won't be able to remove cached objects properly.
 
 The obvious total cost limit is the number of bytes in memory that are available for caching. The total cost limit may be computed as a proportion of available memory:
-```objective-c
-NSProcessInfo *info = [NSProcessInfo processInfo];
-CGFloat ratio = info.physicalMemory <= (1024 * 1024 * 512 /* 512 Mb */) ? 0.12 : 0.20;
-NSUInteger totalCostLimit = (NSUInteger)MAX(1024 * 1024 * 50 /* 50 Mb */, info.physicalMemory * ratio);
+```swift
+let physicalMemory = Double(NSProcessInfo.processInfo().physicalMemory)
+let ratio = physicalMemory <= (1024 * 1024 * 512 /* 512 Mb */) ? 0.1 : 0.2
+let totalCostLimit = Int(physicalMemory * ratio)
 ```
 Now lets compute a cost for `UIImage` object. Most of the space taken by `UIImage` is a bitmap which is a good indicator of how much memory is going to be used:
-```objective-c
-CGImageRef imageRef = image.CGImage;
-NSUInteger bytesPerPixel = CGImageGetBitsPerPixel(imageRef) / 8;
-NSUInteger cost = CGImageGetWidth(imageRef) * CGImageGetHeight(imageRef) * bytesPerPixel;
+```swift
+let imageRef = image.CGImage
+let bits = CGImageGetWidth(imageRef) * CGImageGetHeight(imageRef) * CGImageGetBitsPerPixel(imageRef)
+let cost = bits / 8 // Cost in bytes
 ```
 
 This configuration will provide arguably the best `NSCache` performance. Memory cache will hold a lot of images while still being under the certain limit. `Nuke` will also immediately dispose of all the memory cached images when you receive a memory warning.
