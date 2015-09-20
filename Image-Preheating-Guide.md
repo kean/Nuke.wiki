@@ -80,3 +80,7 @@ class PreheatingDemoViewController: UICollectionViewController, ImageCollectionV
     }
 }
 ```
+
+# Credits
+
+The idea was inspired by Apple's Photos framework [sample](https://developer.apple.com/library/ios/samplecode/UsingPhotosFramework/Introduction/Intro.html).
