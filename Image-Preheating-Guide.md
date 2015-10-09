@@ -55,7 +55,6 @@ class PreheatingDemoViewController: UICollectionViewController, ImagePreheatingC
     override func viewDidDisappear(animated: Bool) {
         super.viewDidDisappear(animated)
         
-        // Resets preheat rect and stop preheating images via delegate call.
         self.preheatController?.reset()
         self.preheatController = nil
     }
