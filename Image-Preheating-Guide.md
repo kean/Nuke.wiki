@@ -15,7 +15,7 @@ Fortunately, `Nuke` provides everything to do just that.
 
 The most common way to display collections of images in iOS is a `UICollectionView` with a `UICollectionViewFlowLayout`. The first step is to determine which images in a collection view to preheat and when to stop preheating them. That's where `ImageCollectionViewPreheatingController` comes into play.
 
-Collection view has a viewport (portion of the content that is visible on the screen) and two scroll directions (vertical and horizontal). In order to determine which images to preheat the `ImageCollectionViewPreheatingController` calculates a preheat window (`CGRect`) which is marginally larger than the viewport. It then asks collection view layout for the index paths of items in the preheat window.
+Collection view has a viewport (portion of the content that is visible on the screen) and two scroll directions (vertical and horizontal). In order to determine which images to preheat the `ImagePreheatingControllerForCollectionView` calculates a preheat window (`CGRect`) which is marginally larger than the viewport. It then asks collection view layout for the index paths of items in the preheat window.
 
 <img src="https://cloud.githubusercontent.com/assets/1567433/6522209/53bb0e4e-c386-11e4-98f0-e00f1fe847cc.png" width="200">
 
@@ -38,36 +38,36 @@ Cache implementation is also crucial for preheating. `Nuke` does its best to imp
 
 # Preheating Example
 
-Here is an example of how you might implement preheating in you application using `Nuke` and `ImageCollectionViewPreheatingController`.
+Here is an example of how you might implement preheating in you application using `Nuke` and `ImagePreheatingControllerForCollectionView`.
 
 ```swift
-class PreheatingDemoViewController: UICollectionViewController, ImageCollectionViewPreheatingControllerDelegate {
-    var preheatController: ImageCollectionViewPreheatingController?
+class PreheatingDemoViewController: UICollectionViewController, ImagePreheatingControllerDelegate {
+    var preheatController: ImagePreheatingController?
 
     override func viewDidAppear(animated: Bool) {
         super.viewDidAppear(animated)
         
-        self.preheatController = ImageCollectionViewPreheatingController(collectionView: self.collectionView!)
+        self.preheatController = ImagePreheatingControllerForCollectionView(collectionView: self.collectionView!)
         self.preheatController?.delegate = self
-        self.preheatController?.updatePreheatRect()
+        self.preheatController?.update()
     }
     
     override func viewDidDisappear(animated: Bool) {
         super.viewDidDisappear(animated)
         
         // Resets preheat rect and stop preheating images via delegate call.
-        self.preheatController?.resetPreheatRect()
+        self.preheatController?.reset()
         self.preheatController = nil
     }
 
-    // MARK: ImageCollectionViewPreheatingControllerDelegate
+    // MARK: ImagePreheatingControllerDelegate
     
-    func collectionViewPreheatingController(controller: ImageCollectionViewPreheatingController, didUpdateWithAddedIndexPaths addedIndexPaths: [NSIndexPath], removedIndexPaths: [NSIndexPath]) {
-        func requestForIndexPaths(indexPaths: [NSIndexPath]) -> [ImageRequest] {
+    func preheatingController(controller: ImagePreheatingController, didUpdateWithAddedIndexPaths addedIndexPaths: [NSIndexPath], removedIndexPaths: [NSIndexPath]) {
+        func requestsForIndexPaths(indexPaths: [NSIndexPath]) -> [ImageRequest] {
             return indexPaths.map { return self.imageRequestWithURL(self.photos[$0.row]) }
         }
-        Nuke.startPreheatingImages(requestForIndexPaths(addedIndexPaths))
-        Nuke.stopPreheatingImages(requestForIndexPaths(removedIndexPaths))
+        Nuke.startPreheatingImages(requestsForIndexPaths(addedIndexPaths))
+        Nuke.stopPreheatingImages(requestsForIndexPaths(removedIndexPaths))
     }
 
     func imageRequestWithURL(URL: NSURL) -> ImageRequest {
