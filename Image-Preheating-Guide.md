@@ -40,21 +40,25 @@ Here is an example of how you might implement preheating in you application usin
 
 ```swift
 class PreheatingDemoViewController: UICollectionViewController, ImagePreheatingControllerDelegate {
-    var preheatController: ImagePreheatingController?
+    var preheatController: ImagePreheatingController!
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        self.preheatController = ImagePreheatingControllerForCollectionView(collectionView: self.collectionView!)
+        self.preheatController.delegate = self
+    }
 
     override func viewDidAppear(animated: Bool) {
         super.viewDidAppear(animated)
         
-        self.preheatController = ImagePreheatingControllerForCollectionView(collectionView: self.collectionView!)
-        self.preheatController?.delegate = self
-        self.preheatController?.update()
+        self.preheatController.enabled = true
     }
     
     override func viewDidDisappear(animated: Bool) {
         super.viewDidDisappear(animated)
         
-        self.preheatController?.reset()
-        self.preheatController = nil
+        self.preheatController.enabled = true 
     }
 
     // MARK: ImagePreheatingControllerDelegate
