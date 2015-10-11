@@ -7,16 +7,16 @@
 
 |           | iOS | watchOS | tvOS | OSX |
 | --------- |:---:|:-------:|:----:|:---:|
-| Core      | yes | yes     |      |     |  
+| Core      | yes | yes     |      | yes |  
 | UI        | yes |         |      |     |  
-| Alamofire | yes | yes     |      |     |
+| Alamofire | yes | yes     |      | yes |
 | GIF       | yes |         |      |     |
 
 ## Carthage
 
 |           | iOS | watchOS | tvOS | OSX |
 | --------- |:---:|:-------:|:----:|:---:|
-| Core      | yes | yes     |      |     |  
+| Core      | yes | yes     |      | yes |  
 | UI        | yes |         |      |     |  
 | Alamofire |     |         |      |     |
 | GIF       |     |         |      |     |
