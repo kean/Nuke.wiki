@@ -2,6 +2,7 @@
 
 - iOS 8.0+
 - watchOS 2.0+
+- OS X 10.9+
 
 ## CocoaPods
 
