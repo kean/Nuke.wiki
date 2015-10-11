@@ -58,7 +58,7 @@ class PreheatingDemoViewController: UICollectionViewController, ImagePreheatingC
     override func viewDidDisappear(animated: Bool) {
         super.viewDidDisappear(animated)
         
-        self.preheatController.enabled = true 
+        self.preheatController.enabled = false 
     }
 
     // MARK: ImagePreheatingControllerDelegate
