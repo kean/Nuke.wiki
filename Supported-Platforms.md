@@ -19,5 +19,5 @@
 | --------- |:---:|:-------:|:----:|:---:|
 | Core      | yes | yes     |      | yes |  
 | UI        | yes |         |      |     |  
-| Alamofire |     |         |      |     |
+| Alamofire | yes |yes      |      | yes |
 | GIF       |     |         |      |     |
