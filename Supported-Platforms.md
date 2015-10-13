@@ -6,16 +6,16 @@
 
 ## CocoaPods
 
-|           | iOS | watchOS | tvOS | OSX |
-| --------- |:---:|:-------:|:----:|:---:|
-| Core      | yes | yes     |      | yes |    
-| Alamofire | yes | yes     |      | yes |
-| GIF       | yes |         |      |     |
+|           | iOS | watchOS | OSX | tvOS |
+| --------- |:---:|:-------:|:---:|:----:|
+| Core      | yes | yes     | yes |      |    
+| Alamofire | yes | yes     | yes |      |
+| GIF       | yes |         |     |      |
 
 ## Carthage
 
-|           | iOS | watchOS | tvOS | OSX |
-| --------- |:---:|:-------:|:----:|:---:|
-| Core      | yes | yes     |      | yes |  
-| Alamofire | yes |yes      |      | yes |
-| GIF       |     |         |      |     |
+|           | iOS | watchOS | OSX | tvOS |
+| --------- |:---:|:-------:|:---:|:----:|
+| Core      | yes | yes     | yes |      |  
+| Alamofire | yes |yes      | yes |      |
+| GIF       |     |         |     |      |
