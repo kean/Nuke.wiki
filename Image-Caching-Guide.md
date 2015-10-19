@@ -1,6 +1,6 @@
 # Overview
 
-Caching is a crucial way to improve performance in mobile environment. Many third-party libraries are trying to reinvent caching. `Nuke` doesn't, it relies on HTTP cache as defined in [HTTP specification](https://tools.ietf.org/html/rfc7234) and an excellent caching implementation provided by Foundation. If you are trying to implement your own HTTP caching methodology you are probably doing it wrong.
+Caching is a crucial way to improve performance in mobile environment. Many third-party libraries are trying to reinvent caching. `Nuke` doesn't, it relies on HTTP cache as defined in [HTTP specification](https://tools.ietf.org/html/rfc7234) and cache implementation provided by Foundation. If you are trying to implement your own caching methodology you are probably doing it wrong.
 
 # Image Caching and `NSURLCache`
 
