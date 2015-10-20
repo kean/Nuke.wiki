@@ -1,17 +1,20 @@
 # Overview
 
-Caching is a crucial way to improve performance in mobile environment. Many third-party libraries are trying to reinvent caching. `Nuke` doesn't, it relies on HTTP cache as defined in [HTTP specification](https://tools.ietf.org/html/rfc7234) and cache implementation provided by Foundation. If you are trying to implement your own caching methodology you are probably doing it wrong.
+Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent caching. Nuke does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and cache implementation provided by Foundation. 
+
+Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP cache provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`) which are essential for non-trivial apps. And chances are that your website already supports it.
+
+If you are trying to implement your own caching methodology you are probably doing it wrong.
 
 # Image Caching and `NSURLCache`
 
 > The NSURLCache class implements the caching of responses to URL load requests by mapping NSURLRequest objects to NSCachedURLResponse objects. It provides a composite in-memory and on-disk cache.
 
-NSURLCache fits perfectly in URL loading system and has everything that we might need:
+NSURLCache fits perfectly in URL loading system and has everything we need:
 
-* It has a persistent storage that is managed by the system
-* It stores response metadata (`NSURLResponse`) alongside response data
-* `NSURLCache` is used automatically by Foundation URL loading system, including `NSURLSession`
-* `NSURLSession` caching is completely transparent to the user. You never have to deal with status code 304 (not modified) or anything like that.
+* It has a persistent storage managed by the system
+* It's hip to cache control
+* It handles revalidation transparently, you never have to deal with status code 304 (not modified)
 
 According to the [Apple documentation](https://developer.apple.com/library/ios/documentation/Foundation/Reference/NSURLSessionDataDelegate_protocol/index.html#//apple_ref/occ/intfm/NSURLSessionDataDelegate/URLSession:dataTask:willCacheResponse:completionHandler:), as a rule, responses are cached only when all of the following are true:
 > - The request is for an HTTP or HTTPS URL (or your own custom networking protocol that supports caching).
@@ -24,7 +27,7 @@ According to the [Apple documentation](https://developer.apple.com/library/ios/d
 
 Make sure to comply with those rules!
 
-The downside of `NSURLCache` is that its in-memory cache is not very useful because it stores instances of `NSCachedURLResponse` class. What we need a memory cache with decompressed images ready for display. We also might want to create different versions of original images by resizing them and adjusting them if other ways. Those images should go into memory cache too and that's where `NSCache` comes into play.
+The downside of `NSURLCache` is that its in-memory cache is not very useful for us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache with decompressed images ready for display.
 
 # Image Caching and `NSCache`
 
