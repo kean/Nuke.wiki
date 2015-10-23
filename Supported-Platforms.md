@@ -8,7 +8,7 @@
 
 |           | iOS | watchOS | OSX | tvOS |
 | --------- |:---:|:-------:|:---:|:----:|
-| Core      | yes | yes     | yes |      |    
+| Core      | yes | yes     | yes | yes  |    
 | Alamofire | yes | yes     | yes |      |
 | GIF       | yes |         |     |      |
 
@@ -16,6 +16,6 @@
 
 |           | iOS | watchOS | OSX | tvOS |
 | --------- |:---:|:-------:|:---:|:----:|
-| Core      | yes | yes     | yes |      |  
+| Core      | yes | yes     | yes |yes   |  
 | Alamofire | yes |yes      | yes |      |
 | GIF       |     |         |     |      |
