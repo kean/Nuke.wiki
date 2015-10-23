@@ -1,22 +1,15 @@
-## Supported Platforms
-
-- iOS 8.0+
-- watchOS 2.0+
-- OS X 10.9+
-- tvOS 9.0+
-
 ## CocoaPods
 
 |           | iOS | watchOS | OSX | tvOS |
 | --------- |:---:|:-------:|:---:|:----:|
-| Core      | yes | yes     | yes | yes  |    
-| Alamofire | yes | yes     | yes |      |
-| GIF       | yes |         |     |      |
+| Core      |8.0+ | 2.0+    |10.9+|9.0+  |    
+| Alamofire |8.0+ | 2.0+    |10.9+|      |
+| GIF       |8.0+ |         |     |      |
 
 ## Carthage
 
 |           | iOS | watchOS | OSX | tvOS |
 | --------- |:---:|:-------:|:---:|:----:|
-| Core      | yes | yes     | yes |yes   |  
-| Alamofire | yes |yes      | yes |      |
+| Core      |8.0+ | 2.0+    |10.9+|9.0+  |    
+| Alamofire |8.0+ | 2.0+    |10.9+|      |
 | GIF       |     |         |     |      |
