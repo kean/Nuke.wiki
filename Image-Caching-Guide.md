@@ -39,7 +39,8 @@ The obvious total cost limit is the number of bytes in memory that are available
 ```swift
 let physicalMemory = Double(NSProcessInfo.processInfo().physicalMemory)
 let ratio = physicalMemory <= (1024 * 1024 * 512 /* 512 Mb */) ? 0.1 : 0.2
-let totalCostLimit = Int(physicalMemory * ratio)
+let limit = physicalMemory * ratio
+return limit > Double(Int.max) ? Int.max : Int(limit)
 ```
 Now lets compute a cost for `UIImage` object. Most of the space taken by `UIImage` is a bitmap which is a good indicator of how much memory is going to be used:
 ```swift
@@ -54,7 +55,7 @@ The downside of a separate memory cache is that it doesn't have any revalidation
 
 # Image Caching and `NSURLSession`
 
-`NSURLSession` is a huge improvement for the Foundation URL loading system. It's main advantages over 'NSURLConnection` considering image fetching/caching are:
+`NSURLSession` is a huge improvement for the Foundation URL loading system. It's main advantages over `NSURLConnection` considering image fetching/caching are:
 * The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
 * The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
 
