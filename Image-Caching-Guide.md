@@ -2,7 +2,7 @@
 
 Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent caching. Nuke does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and cache implementation provided by Foundation. 
 
-Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP cache provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`) which are essential for non-trivial apps. And chances are that your website already supports it.
+Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP cache provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`) which are essential for non-trivial apps. And chances are that your server already supports it.
 
 If you are trying to implement your own caching methodology you are probably doing it wrong.
 
