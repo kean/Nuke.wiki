@@ -1,6 +1,6 @@
 # What is Preheating
 
-**Preheating** is one of the most effective ways to improve user experience in applications that display collections of images. Preheating is a way to anticipate user actions and load images that might soon appear on the display. Loaded images are stored in persistent and/or memory caches. 
+**Preheating** is an effective ways to improve user experience in applications that display collections of images. Preheating is a way to anticipate user actions and load images that might soon appear on the display. Loaded images are stored in persistent and/or memory caches. 
 
 Efficient image preheating implementation should:
  1. Determine which images to preheat and when to stop preheating them
@@ -15,13 +15,15 @@ Fortunately, `Nuke` provides everything to do just that.
 
 The most common way to display collections of images in iOS is a `UICollectionView` with a `UICollectionViewFlowLayout`. The first step is to determine which images in a collection view to preheat and when to stop preheating them. That's where `ImagePreheatingControllerForCollectionView ` comes into play.
 
+> Nuke 1.2 also includes preheating for UITableView
+
 `ImagePreheatingControllerForCollectionView` calculates a preheat window in a direction that the user is scrolling. Preheat window gets updated when the user scrolls the content. Its only necessary to update preheat window if the change in content offset is significant. Whenever preheat window changes the preheat controller signals its delegate about the change and provides two arrays of index paths (for items that were added and removed from preheat window). The delegate is supposed to start preheating images for added items and stop preheating images for removed items.
 
 <img src="https://cloud.githubusercontent.com/assets/1567433/10389142/03453456-6e78-11e5-9444-148c2b058c7f.png" width="240">
 
 # Preheating in Nuke
 
-`Nuke` provides a set of self-explanatory methods for image preheating:
+`Nuke` provides a set of self-explanatory methods for image preheating which are inspired by [PHImageManager](https://developer.apple.com/library/prerelease/ios/documentation/Photos/Reference/PHImageManager_Class/index.html):
 ```swift
 func startPreheatingImages(requests: [ImageRequest])
 func stopPreheatingImages(requests: [ImageRequest])
