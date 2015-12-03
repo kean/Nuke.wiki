@@ -2,18 +2,13 @@
 
 [Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework from Apple. It's easy to use but it requires some boilerplate code. This guide is a starting point for using Core Image with Nuke.
 
-There are multiple ways to use Core Image. This only guide covers a case in which you apply image filters to the `UIImage` in a background and get `UIImage` back. It doesn't cover Core Image basics.
+There are multiple ways to use Core Image. This only guide covers a case in which you apply image filters to the `UIImage` in a background and get `UIImage` back. It doesn't cover Core Image basics, but it does feature some boilerplate code.
 
-# Applying Filters
-
-### Creating `CIFilter`
-
-```swift
-import CoreImage
+# Core Image Usage
 
 ### Creating `CIContext`
 
-To apply a filter we need an instance of `CIContext` class:
+Before we create and apply an image filter we need an instance of `CIContext` class:
 
 ```swift
 let sharedCIContext = CIContext(options: [kCIContextPriorityRequestLow: true])
@@ -23,11 +18,11 @@ let sharedCIContext = CIContext(options: [kCIContextPriorityRequestLow: true])
 
 > If this value is true, use of the Core Image context from a background thread takes lower priority than GPU usage from the main thread, allowing your app to perform Core Image rendering without disturbing the frame rate of UI animations.
 
-Also new in iOS 7 is the support for background renders. All background renders automatically use the slower Core Image CPU rendering path. There is no need to manually switch between GPU and CPU rendering paths when application enters background.
+Also new in iOS 7 is support for [background renders](http://asciiwwdc.com/2014/sessions/514). All background renders automatically use the slower Core Image CPU rendering path. There is no need to manually switch between GPU and CPU rendering paths when application enters background.
 
-### Producing Images
+### Applying Filters
 
-And here's an example of how you might use `CIContext` to apply filters and produce output images:
+And here's a `UIImage` extension that shows one way to use `CIContext` to apply an image filter and produce an  output image:
 
 ```swift
 extension UIImage {
@@ -48,7 +43,7 @@ extension UIImage {
         return UIImage(CGImage: imageRef, scale: self.scale, orientation: self.imageOrientation)
     }
 
-    func nk_filter(context context: CIContext = sharedCIContext, filter: CIFilter?) -> UIImage? {
+    func nk_filter(filter: CIFilter?, context: CIContext = sharedCIContext) -> UIImage? {
         guard let filter = filter else {
             return nil
         }
@@ -58,6 +53,14 @@ extension UIImage {
         }
     }
 }
+```
+
+Now lets create `CIFilter` and use this extension to apply it:
+
+```swift
+let image = <#UIImage#>
+let filter = CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]
+let processedImage = image.nk_filter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
 ```
 
 # Creating Filters
