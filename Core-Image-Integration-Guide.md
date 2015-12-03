@@ -55,17 +55,17 @@ extension UIImage {
 }
 ```
 
-Now lets create `CIFilter` and use this extension to apply it:
+Now lets create `CIFilter` and use our extension to apply it:
 
 ```swift
 let image = <#UIImage#>
-let filter = CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]
-let processedImage = image.nk_filter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
+let filter = CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : 10.0])
+let processedImage = image.nk_filter(filter)
 ```
 
-# Creating Filters
+# Core Image in Nuke
 
-Nuke defines `ImageProcessing` protocol. Here's an example of a blur filter that implements `ImageProcessing` protocol and uses our newly introduced functions that apply Core Image filters:
+Nuke defines `ImageProcessing` protocol. Here's an example of a blur filter that implements `ImageProcessing` protocol and uses our new extensions:
 
 ```swift
 public class ImageFilterGaussianBlur: ImageProcessing {
@@ -75,10 +75,11 @@ public class ImageFilterGaussianBlur: ImageProcessing {
     }
 
     public func processImage(image: UIImage) -> UIImage? {
-        return image.nk_filter(filter: CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
+        return image.nk_filter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
     }
 }
 
+// We need to be able to compare filters for equivalence to cache processed images
 public func ==(lhs: ImageFilterGaussianBlur, rhs: ImageFilterGaussianBlur) -> Bool {
     return lhs.radius == rhs.radius
 }
@@ -86,7 +87,8 @@ public func ==(lhs: ImageFilterGaussianBlur, rhs: ImageFilterGaussianBlur) -> Bo
 
 # Performance Considerations
 
-- Chaining multiple CIFilter objects is much more efficient then using ImageProcessorComposition to combine multiple instances of CoreImageFilter class.
+- Chaining multiple `CIFilter` objects is much more efficient then using `ImageProcessorComposition` to combine multiple instances of `CoreImageFilter` class.
+- Don’t create a `CIContext` object every time you render.
 
 # References
 
