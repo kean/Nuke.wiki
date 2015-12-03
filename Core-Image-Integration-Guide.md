@@ -1,15 +1,17 @@
 # Overview
 
-[Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework from Apple. It's easy to use, however it requires some boilerplate. This guide covers some of this boilerplate and contains couple of examples of how you might use Core Image with Nuke. It doesn't cover Core Image basics.
+[Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework from Apple. It's easy to use but it requires some boilerplate. This guide covers some of this boilerplate and contains couple of examples of how you might use Core Image with Nuke. It doesn't cover Core Image basics.
 
-# Applying Image Filters
+# Applying Filters
 
 ### Creating `CIContext`
 
-To apply filters and produce and output image we need a reusable instance of `CIContext` class:
+To apply a filter and produce output image we need a reusable instance of `CIContext` class:
 
 ```swift
-let sharedContext = CIContext(options: [kCIContextPriorityRequestLow: true])
+import CoreImage
+
+let sharedCIContext = CIContext(options: [kCIContextPriorityRequestLow: true])
 ```
 
 `kCIContextPriorityRequestLow` option is a new feature in iOS 8:
@@ -20,13 +22,10 @@ Also new in iOS 7 is the support for background renders. All background renders 
 
 ### Producing Images
 
-And here's a simple example of how you might use `CIContext` to apply filters and produce output images:
+And here's an example of how you might use `CIContext` to apply filters and produce output images:
 
 ```swift
 extension UIImage {
-    /**
-     Applies closure with a filter to the image.
-     */
     func nk_filter(context context: CIContext = sharedCIContext, closure: CoreImage.CIImage -> CoreImage.CIImage?) -> UIImage? {
         func inputImageForImage(image: Image) -> CoreImage.CIImage? {
             if let image = image.CGImage {
@@ -44,12 +43,6 @@ extension UIImage {
         return UIImage(CGImage: imageRef, scale: self.scale, orientation: self.imageOrientation)
     }
 
-    /**
-     Applies filter to the image.
-
-     - parameter context: Core Image context, uses shared context by default.
-     - parameter filter: Image filter. Function automatically sets input image on the filter.
-     */
     func nk_filter(context context: CIContext = sharedCIContext, filter: CIFilter?) -> UIImage? {
         guard let filter = filter else {
             return nil
@@ -62,6 +55,27 @@ extension UIImage {
 }
 ```
 
+# Creating Filters
+
+Nuke defines `ImageProcessing` protocol. Here's an example of a blur filter that implements `ImageProcessing` protocol and uses our newly introduced functions that apply Core Image filters:
+
+```swift
+public class ImageFilterGaussianBlur: ImageProcessing {
+    public let radius: Int
+    public init(radius: Int = 8) {
+        self.radius = radius
+    }
+
+    public func processImage(image: UIImage) -> UIImage? {
+        return image.nk_filter(filter: CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
+    }
+}
+
+public func ==(lhs: ImageFilterGaussianBlur, rhs: ImageFilterGaussianBlur) -> Bool {
+    return lhs.radius == rhs.radius
+}
+```
+
 # Performance Considerations
 
 - Chaining multiple CIFilter objects is much more efficient then using ImageProcessorComposition to combine multiple instances of CoreImageFilter class.
@@ -69,6 +83,7 @@ extension UIImage {
 # References
 
 1. [Core Image Programming Guide](https://developer.apple.com/library/ios/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html)
-2. [Core Image Tutorial: Getting Started](http://www.raywenderlich.com/76285/beginning-core-image-swift)
-3. [WWDC 2014 Session 514 - Advances in Core Image](http://asciiwwdc.com/2014/sessions/514)
-4. [Core Image Shop](https://github.com/rFlex/CoreImageShop) - sample project that lets you experiment with Core Image filters
+2. [Core Image Filter Reference](https://developer.apple.com/library/prerelease/ios/documentation/GraphicsImaging/Reference/CoreImageFilterReference/index.html)
+3. [Core Image Tutorial: Getting Started](http://www.raywenderlich.com/76285/beginning-core-image-swift)
+4. [WWDC 2014 Session 514 - Advances in Core Image](http://asciiwwdc.com/2014/sessions/514)
+5. [Core Image Shop](https://github.com/rFlex/CoreImageShop) - sample project that lets you experiment with Core Image filters
