@@ -1,6 +1,6 @@
 # Overview
 
-[Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework available in iOS SDK. It's easy to use, however it requires some boilerplate. This guide covers some of this boilerplate and contains couple of examples for you might go about using Core Image with Nuke.
+[Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework available in iOS SDK. It's easy to use, however it requires some boilerplate. This guide covers some of this boilerplate and contains couple examples of how you might use Core Image with Nuke.
 
 # Usage
 
