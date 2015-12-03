@@ -1,20 +1,25 @@
 # Overview
 
-[Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework from Apple. It's easy to use but it requires some boilerplate. This guide covers some of this boilerplate and contains couple of examples of how you might use Core Image with Nuke. It doesn't cover Core Image basics.
+[Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework from Apple. It's easy to use but it requires some boilerplate code. This guide is a starting point for using Core Image with Nuke.
+
+There are multiple ways to use Core Image. This only guide covers a case in which you apply image filters to the `UIImage` in a background and get `UIImage` back. It doesn't cover Core Image basics.
 
 # Applying Filters
 
-### Creating `CIContext`
-
-To apply a filter and produce output image we need a reusable instance of `CIContext` class:
+### Creating `CIFilter`
 
 ```swift
 import CoreImage
 
+### Creating `CIContext`
+
+To apply a filter we need an instance of `CIContext` class:
+
+```swift
 let sharedCIContext = CIContext(options: [kCIContextPriorityRequestLow: true])
 ```
 
-`kCIContextPriorityRequestLow` option is a new feature in iOS 8:
+`kCIContextPriorityRequestLow` option is a new addition in iOS 8:
 
 > If this value is true, use of the Core Image context from a background thread takes lower priority than GPU usage from the main thread, allowing your app to perform Core Image rendering without disturbing the frame rate of UI animations.
 
