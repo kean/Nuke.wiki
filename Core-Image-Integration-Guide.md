@@ -26,7 +26,7 @@ And here's a `UIImage` extension that shows one way to use `CIContext` to apply 
 
 ```swift
 extension UIImage {
-    func nk_filter(context context: CIContext = sharedCIContext, closure: CoreImage.CIImage -> CoreImage.CIImage?) -> UIImage? {
+    func applyFilter(context context: CIContext = sharedCIContext, closure: CoreImage.CIImage -> CoreImage.CIImage?) -> UIImage? {
         func inputImageForImage(image: Image) -> CoreImage.CIImage? {
             if let image = image.CGImage {
                 return CoreImage.CIImage(CGImage: image)
@@ -43,11 +43,11 @@ extension UIImage {
         return UIImage(CGImage: imageRef, scale: self.scale, orientation: self.imageOrientation)
     }
 
-    func nk_filter(filter: CIFilter?, context: CIContext = sharedCIContext) -> UIImage? {
+    func applyFilter(filter: CIFilter?, context: CIContext = sharedCIContext) -> UIImage? {
         guard let filter = filter else {
             return nil
         }
-        return nk_filter(context: context) {
+        return applyFilter(context: context) {
             filter.setValue($0, forKey: kCIInputImageKey)
             return filter.outputImage
         }
@@ -60,7 +60,7 @@ Now lets create `CIFilter` and use our extension to apply it:
 ```swift
 let image = <#UIImage#>
 let filter = CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : 10.0])
-let processedImage = image.nk_filter(filter)
+let processedImage = image.applyFilter(filter)
 ```
 
 # Core Image in Nuke
@@ -75,7 +75,7 @@ public class ImageFilterGaussianBlur: ImageProcessing {
     }
 
     public func processImage(image: UIImage) -> UIImage? {
-        return image.nk_filter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
+        return image.applyFilter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
     }
 }
 
