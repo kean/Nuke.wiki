@@ -85,6 +85,8 @@ public func ==(lhs: ImageFilterGaussianBlur, rhs: ImageFilterGaussianBlur) -> Bo
 }
 ```
 
+And again, that's just one way to do it. There is also a potential for adding conformance to `ImageProcessing` protocol directly to `CIFilter` class.
+
 # Performance Considerations
 
 - Chaining multiple `CIFilter` objects is much more efficient then using `ImageProcessorComposition` to combine multiple instances of `CoreImageFilter` class.
