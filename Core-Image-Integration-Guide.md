@@ -2,7 +2,7 @@
 
 [Core Image](https://developer.apple.com/library/mac/documentation/GraphicsImaging/Conceptual/CoreImaging/ci_intro/ci_intro.html) is an image processing (and more) framework from Apple. It's easy to use but it requires some boilerplate code. This guide is a starting point for using Core Image with Nuke.
 
-There are multiple ways to use Core Image. This only guide covers a case in which you apply image filters to the `UIImage` in a background and get `UIImage` back. It doesn't cover Core Image basics, but it does feature some boilerplate code.
+There are multiple ways to use Core Image. This guide only covers a case in which you apply image filters to the `UIImage` in a background and get `UIImage` back. It doesn't cover Core Image basics, but it does feature some boilerplate code.
 
 # Core Image Usage
 
