@@ -3,6 +3,7 @@ Welcome to the Nuke wiki!
 ## Getting Started
 
 * [API Documentation](http://cocoadocs.org/docsets/Nuke/)
+* [Supported Platforms](https://github.com/kean/Nuke/wiki/Supported-Platforms)
 
 ## Guides
 
