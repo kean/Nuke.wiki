@@ -4,8 +4,8 @@
 
 Efficient image preheating implementation should:
  1. Determine which images to preheat and when to stop preheating them
- 2. Guarantee that preheat requests do not interfere with normal (non-preheating) requests
- 3. Use a single load tasks for multiple equivalent requests 
+ 2. Guarantee that preheating requests do not interfere with normal (non-preheating) requests
+ 3. Use a single `NSURLSessionTask` for multiple equivalent requests 
  4. Implement caching properly
  5. Carefully manage system resources
 
