@@ -61,6 +61,8 @@ The downside of a separate memory cache is that it doesn't have any revalidation
 - The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
 
 # References
+
 1. [RFC 7234. HTTP/1.1 Caching](https://tools.ietf.org/html/rfc7234)
 2. [URL Loading System Programming Guide. Understanding cache control.](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE)
-3. Beginners HTTP caching [guide #1](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/) and beginners HTTP caching [guide #2](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en).
+3. [Better Explained: How To Optimize Your Site With HTTP Caching](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/)
+4. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
