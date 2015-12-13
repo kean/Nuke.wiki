@@ -55,9 +55,10 @@ The downside of a separate memory cache is that it doesn't have any revalidation
 
 # Image Caching and `NSURLSession`
 
-`NSURLSession` is a huge improvement for the Foundation URL loading system. It's main advantages over `NSURLConnection` considering image fetching/caching are:
-* The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
-* The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
+`NSURLSession` is a huge improvement for the Foundation URL loading system. Its main advantages over `NSURLConnection` considering image fetching/caching are:
+
+- The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
+- The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
 
 # References
 1. [RFC 7234. HTTP/1.1 Caching](https://tools.ietf.org/html/rfc7234)
