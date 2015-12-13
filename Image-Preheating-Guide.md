@@ -30,7 +30,7 @@ func stopPreheatingImages(requests: [ImageRequest])
 public func stopPreheatingImages()
 ```
 
-When you call `startPreheatingImages` method, Nuke starts to load image data and cache decoded & processed images for the given requests. At any time afterward, you can create image tasks with equivalent requests. Nuke caches images with the exact target size, content mode, and filters provided in image requests. If you later request an image with, for instance, a different target size Nuke might have to generate a new image, but would still be able to use cached image data.
+When you call `startPreheatingImages` method, Nuke starts to load and cache images for the given requests. Nuke caches images with the exact target size, content mode, and filters. At any time afterward, you can create image tasks with equivalent requests. If you later request an image with, for instance, a different target size Nuke might have to generate a new image, but would still be able to use cached image data.
 
 `Nuke` does its best to guarantee that preheating tasks never interfere with normal (non-preheating) tasks. Preheating tasks don't start executing until there are no outstanding non-preheating tasks. There is also a limit of concurrent preheating tasks.
 
