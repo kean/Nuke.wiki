@@ -1,6 +1,6 @@
 # What is Preheating
 
-**Preheating** is an effective way to improve user experience in applications that display collections of images. Preheating is a way to anticipate user actions and load images that might soon appear on the display. Loaded images are stored in persistent and/or memory caches. 
+*Preheating* is an effective way to improve user experience in applications that display collections of images. Preheating means loading and caching images that might soon appear on the display. And there is a generic way to do it.
 
 Efficient image preheating implementation should:
  1. Determine which images to preheat and when to stop preheating them
