@@ -1,7 +1,8 @@
-Welcome to the Nuke wiki!
+# Welcome to the Nuke wiki!
 
 ## Getting Started
 
+* [FAQ](https://github.com/kean/Nuke/wiki/FAQ)
 * [API Documentation](http://cocoadocs.org/docsets/Nuke/)
 * [Supported Platforms](https://github.com/kean/Nuke/wiki/Supported-Platforms)
 
