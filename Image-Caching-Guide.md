@@ -1,20 +1,20 @@
 # Overview
 
-Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent it. Nuke does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and NSURLCache. 
+Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent it. [Nuke](https://github.com/kean/Nuke) does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and [NSURLCache](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/). 
 
-Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP cache provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`) which are essential for non-trivial apps. And chances are that your server already supports it.
+Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`) which are essential for non-trivial apps. And chances are that your server already supports it.
 
-If you are trying to implement your own caching methodology you are probably doing it wrong.
+In addition to on-disk cache Nuke has a separate in-memory cache for fast access to images that are ready for display.
 
 # HTTP Caching
 
-In order to enable HTTP caching your server should provide each response with proper cache control headers. Every resource can have a unique caching headers. 
+In order to enable HTTP caching your server should provide each response with proper cache control headers. Every resource can have unique caching headers.
 
 HTTP cache control is quite flexible. It allows you to:
 
 - Set an expiration age (`max-age`) for responses
-- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It would allow you to update cached responses when they change on the server. And at the same time, if the response hasn't changed you would not have to download it again.
-- Disable caching entirely for particular images
+- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It allows you to update cached responses when they change on the server. If the response hasn't changed you would not have to download data again.
+- Disable caching entirely for particular responses
 
 *For more info about HTTP caching see [referenced guides](#references).*
 
@@ -22,11 +22,13 @@ HTTP cache control is quite flexible. It allows you to:
 
 > The NSURLCache class implements the caching of responses to URL load requests by mapping NSURLRequest objects to NSCachedURLResponse objects. It provides a composite in-memory and on-disk cache.
 
-NSURLCache fits perfectly in URL loading system and has everything we need:
+NSURLCache is part of Foundation's [URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html#//apple_ref/doc/uid/10000165i). Requests loaded through either `NSURLSession` or `NSURLConnection` (deprecated in iOS 9) go through `NSURLCache`.
+
+`NSURLCache` fits perfectly in URL loading system and has everything we need for on-disk caching:
 
 * It has a persistent storage managed by the system
 * It's hip to cache control
-* It handles revalidation transparently, you never have to deal with status code 304 (not modified)
+* It handles revalidation transparently, you never have to deal with status code [304 (not modified)](http://www.codeproject.com/Articles/866319/HTTP-Not-Modified-An-Introduction)
 
 According to the [Apple documentation](https://developer.apple.com/library/ios/documentation/Foundation/Reference/NSURLSessionDataDelegate_protocol/index.html#//apple_ref/occ/intfm/NSURLSessionDataDelegate/URLSession:dataTask:willCacheResponse:completionHandler:), as a rule, responses are cached only when all of the following are true:
 > - The request is for an HTTP or HTTPS URL (or your own custom networking protocol that supports caching).
@@ -39,9 +41,16 @@ According to the [Apple documentation](https://developer.apple.com/library/ios/d
 
 Make sure to comply with those rules!
 
-The downside of `NSURLCache` is that its in-memory cache is not very useful for us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache with decompressed images ready for display.
+# Image Caching and NSURLSession
+
+`NSURLSession` is a huge improvement for the Foundation URL loading system. Its main advantages over `NSURLConnection` considering image fetching/caching are:
+
+- The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
+- The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
 
 # Image Caching and NSCache
+
+The downside of `NSURLCache` is that its in-memory cache is not very useful for us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache with decompressed images ready for display.
 
 `NSCache` is a `Foundation` class that provides in-memory caching. `Nuke` uses instance of `NSCache` class to store decompressed (and processed) images.
 
@@ -65,17 +74,11 @@ This configuration will provide arguably the best `NSCache` performance. Memory 
 
 The downside of a separate memory cache is that it doesn't have any revalidation mechanisms. It's fine for most use cases, because `NSCache` evicts objects rather frequently. If you need more control over memory cache revalidation `Nuke` has some tools for you (see `ImageMemoryCache` for more info).
 
-# Image Caching and NSURLSession
-
-`NSURLSession` is a huge improvement for the Foundation URL loading system. Its main advantages over `NSURLConnection` considering image fetching/caching are:
-
-- The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
-- The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
-
 # <a name="references"></a>References
 
 1. [RFC 7234. HTTP/1.1 Caching](https://tools.ietf.org/html/rfc7234)
 2. [URL Loading System Programming Guide. Understanding cache control.](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE)
-3. [A Guide to HTTP Cache Control](https://www.keycdn.com/blog/a-guide-to-http-cache-headers/)
-3. [Better Explained: How To Optimize Your Site With HTTP Caching](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/)
-4. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
+3. [Nuke Caching FAQ](https://github.com/kean/Nuke/wiki/FAQ#caching)
+4. [A Guide to HTTP Cache Control](https://www.keycdn.com/blog/a-guide-to-http-cache-headers/)
+5. [Better Explained: How To Optimize Your Site With HTTP Caching](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/)
+6. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
