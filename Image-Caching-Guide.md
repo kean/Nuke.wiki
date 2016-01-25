@@ -2,18 +2,19 @@
 
 Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent it. [Nuke](https://github.com/kean/Nuke) does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and [NSURLCache](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/). 
 
-Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`). And chances are that your server already supports it.
+Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for caching  (`Cache-Control`, `Last-Modified`, `ETag`, etc). And chances are that your server already supports it.
 
 In addition to on-disk cache Nuke has a separate in-memory cache for fast access to decompressed images that are ready for display.
 
 # HTTP Caching
 
-In order to enable HTTP caching your server should provide each response with proper cache control headers. Every resource can have unique caching headers.
+In order to enable HTTP caching your server should provide each response with a proper [`Cache-Control`](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html) header. Every resource can have unique headers.
 
-HTTP cache control is quite flexible. It allows server to:
+HTTP cache is quite flexible. It allows server to:
 
-- Set an expiration age (`max-age`) for responses
-- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It allows you to update cached responses when they change on the server. If the response hasn't changed you would not have to download data again.
+- Set an expiration age (`Expires`, `max-age`) for responses
+- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses (or responses that must always be revalidated) with the server. It allows application to update cached responses when they change on the server. If the response hasn't changed the data won't be downloaded again.
+- Force cache revalidation on each load request
 - Disable caching entirely for particular responses
 
 *I can't possibly cover even a fraction of this topic here. For more info about HTTP caching see some [guides from the references](#references).*
