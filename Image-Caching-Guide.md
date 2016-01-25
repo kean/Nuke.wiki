@@ -14,8 +14,8 @@ HTTP cache is quite flexible. It allows server to:
 
 - Set restrictions on what responses are cacheable
 - Set an expiration age for responses either using `Expires` or `max-age`
-- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses (some must always be revalidated) with the server. It allows application to update cached responses when they change on the server. If the response hasn't changed the data won't be downloaded again.
-- Force cache revalidation on each load request
+- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It allows application to update cached responses when they change on the server. If the response hasn't changed the data won't be downloaded again.
+- Force revalidation on each load request
 
 *I can't possibly cover even a fraction of this topic here. For more info about HTTP caching see some [guides from the references](#references).*
 
