@@ -13,7 +13,7 @@ In order to enable HTTP caching your server should provide each response with pr
 HTTP cache control is quite flexible. It allows you to:
 
 - Set an expiration age (`max-age`) for responses
-- Provide validators ([`ETag`](https://en.wikipedia.org/wiki/HTTP_ETag), `last-modified`) that are used to validate expired responses with the server. It allows you to update cached responses when they change on the server. If the response hasn't changed you would not have to download data again.
+- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It allows you to update cached responses when they change on the server. If the response hasn't changed you would not have to download data again.
 - Disable caching entirely for particular responses
 
 *I can't possibly cover even a fraction of this topic here. For more info about HTTP caching see some [guides from the references](#references).*
