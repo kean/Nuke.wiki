@@ -24,7 +24,7 @@ HTTP cache control is quite flexible. It allows you to:
 
 NSURLCache is part of Foundation's [URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html#//apple_ref/doc/uid/10000165i). Requests loaded through either `NSURLSession` or `NSURLConnection` (deprecated in iOS 9) go through `NSURLCache`.
 
-`NSURLCache` fits perfectly in URL loading system and has everything we need for on-disk caching:
+URL Loading System already has everything we need for on-disk caching:
 
 * It has a persistent storage managed by the system
 * It's hip to cache control
