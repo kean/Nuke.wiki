@@ -9,7 +9,7 @@
 ##### <a name="cache_q01"></a>Is there some additional configuration needed to make cache persist across app launches?
 
 No, there is no additional configuration required to make cache persist across app launched. However, you should make sure that your server provides proper HTTP cache control headers with each of the responses.
-Nuke uses [`NSURLCache`](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/) as a persistent cache. `NSURLCache` is controlled entirely on the system framework level by [`NSURLSession`](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE), Nuke doesn't redefine any of the system behaviors regarding disk caching## . For more info see [Image Caching Guide](https://github.com/kean/Nuke/wiki/Image-Caching-Guide).
+Nuke uses [`NSURLCache`](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/) as a persistent cache. `NSURLCache` is controlled entirely on the system framework level by [`NSURLSession`](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE), Nuke doesn't redefine any of the system behaviors regarding disk caching. For more info see [Image Caching Guide](https://github.com/kean/Nuke/wiki/Image-Caching-Guide).
 
 ##### <a name="cache_q02"></a>My app is offline and cached images are not showing
 
