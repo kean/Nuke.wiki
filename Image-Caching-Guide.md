@@ -1,10 +1,12 @@
 # Overview
 
-Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent it. [Nuke](https://github.com/kean/Nuke) does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and [NSURLCache](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/). 
+Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent it. [Nuke](https://github.com/kean/Nuke) does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and [Foundation's URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html).
 
-Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for caching: `Cache-Control`, `Last-Modified`, `ETag`, etc. And chances are that your server already supports it.
+Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for caching. And chances are that your server already supports it.
 
 In addition to on-disk cache Nuke has a separate in-memory cache for fast access to decompressed images that are ready for display.
+
+*This guide focuses on images, but it most certainly applies to other areas too.*
 
 # HTTP Caching
 
@@ -14,7 +16,7 @@ HTTP cache is quite flexible. It allows server to:
 
 - Set restrictions on what responses are cacheable
 - Set an expiration age for responses either using `max-age` (part of composite [`Cache-Control`](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html) header) or `Expires`
-- Provide validators (`ETag`, `Last-Modified`) that are used to check expired stale with the server
+- Provide validators (`ETag`, `Last-Modified`) that are used to check stale responses with the server
 - Force revalidation on each request
 
 Here's a simple example of what you should look for in HTTP response headers:
@@ -25,23 +27,21 @@ Last-Modified: Mon, 25 Jan 2015 17:45:57 GMT
 ETag: "686897696a7c876b7e"
 ```
 
-This means that the response is cacheable and it's not going to require validation for 1 hour. When the response becomes *stale*, your application needs to validate it by making a *conditional* request using the `If-Modified-Since` and/or `If-None-Match` headers. If the response is still *fresh* the server will return status code `304 Not Modified` to instruct the client to use cached data, or it would return `200 OK` with changed data otherwise.
+This response is cacheable and it's going to be *fresh* for 1 hour. When the response becomes *stale*, your application needs to validate it by making a *conditional* request using the `If-Modified-Since` and/or `If-None-Match` headers. If the response is still fresh the server will return status code `304 Not Modified` to instruct the client to use cached data, or it would return `200 OK` with changed data otherwise.
 
 *I can't possibly cover even a fraction of this topic here. For more info about HTTP caching see some [guides from the references](#references).*
 
-# NSURLCache
+# Foundation's URL Loading System
 
-> The NSURLCache class implements the caching of responses to URL load requests by mapping NSURLRequest objects to NSCachedURLResponse objects. It provides a composite in-memory and on-disk cache.
+Foundation framework provides [a set of classes](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html#//apple_ref/doc/uid/10000165-BCICJDHA) for communicating with the servers using standard internet protocols including HTTP. It also implements cache management:
 
-NSURLCache is part of Foundation's [URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html#//apple_ref/doc/uid/10000165i). Requests loaded through either `NSURLSession` or `NSURLConnection` (deprecated in iOS 9) go through `NSURLCache`.
-
-URL Loading System already has everything we need for on-disk caching:
-
-* It has a persistent storage managed by the system
+* It has a composite on-disk and in-memory cache
 * It's hip to cache control
-* It handles revalidation transparently, you never have to deal with status code [304 (not modified)](http://www.codeproject.com/Articles/866319/HTTP-Not-Modified-An-Introduction)
+* It handles revalidation *transparently*, you never have to deal with status code [304 (not modified)](http://www.codeproject.com/Articles/866319/HTTP-Not-Modified-An-Introduction)
 
-According to the [Apple documentation](https://developer.apple.com/library/ios/documentation/Foundation/Reference/NSURLSessionDataDelegate_protocol/index.html#//apple_ref/occ/intfm/NSURLSessionDataDelegate/URLSession:dataTask:willCacheResponse:completionHandler:), as a rule, responses are cached only when all of the following are true:
+There is no addition configuration on the client side required to make cache management work. However, there are certain things that you can do to make sure that the system would work the way you expect.
+
+According to the [Apple's documentation](https://developer.apple.com/library/ios/documentation/Foundation/Reference/NSURLSessionDataDelegate_protocol/index.html#//apple_ref/occ/intfm/NSURLSessionDataDelegate/URLSession:dataTask:willCacheResponse:completionHandler:), the responses are cached only when all of the following are true:
 > - The request is for an HTTP or HTTPS URL (or your own custom networking protocol that supports caching).
 - The request was successful (with a status code in the 200–299 range).
 - The provided response came from the server, rather than out of the cache.
@@ -50,21 +50,23 @@ According to the [Apple documentation](https://developer.apple.com/library/ios/d
 - The cache-related headers in the server’s response (if present) allow caching.
 - The response size is small enough to reasonably fit within the cache. (For example, if you provide a disk cache, the response must be no larger than about 5% of the disk cache size.)
 
-Make sure to comply with those rules!
+Your app should already comply to most of them by default (for instance, the session configuration allows caching by default). However, one thing that a client should definitely do is to set an appropriate cache size. Fortunately, Nuke already does that by setting disk capacity to 200 Mb.
 
-# NSURLSession
+# Configuring Caching
 
-`NSURLSession` is a huge improvement for the Foundation's URL Loading System. It has many advantages over `NSURLConnection`. It has an ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
+Let's dive deeper into URL Loading System and see which parts of it we can adjust to fit our needs.
 
-TODO: The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
+One of the classes in this system is an [`NSURLCache`](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/) which is a part of cache management. It provides a composite in-memory and on-disk cache. It provides methods to configure cache size and its location on disk. It also has methods to manage `NSCachedURLResponse` objects that contain the cached responses. This class isn't that useful by itself.
 
-# Controlling Caching
+The primary interface for URL Loading System is [`NSURLSession`](https://developer.apple.com/library/ios/documentation/Foundation/Reference/NSURLSession_class/). It is a [huge improvement](https://www.objc.io/issues/5-ios7/from-nsurlconnection-to-nsurlsession/) over `NSURLConnection` which is deprecated in iOS 9. Some of those improvements apply to caching too. `NSURLSession` gives you a way to provide per-session cache (`NSURLCache`), cache policy (`NSURLRequestCachePolicy`), and some other parameters.
 
-There are multiple ways to control caching within the application. Here's an incomplete list of what you can do:
+[`NSURLRequestCachePolicy`](https://developer.apple.com/library/ios/documentation/Cocoa/Reference/Foundation/Classes/NSURLRequest_Class/#//apple_ref/c/tdef/NSURLRequestCachePolicy) can also be set per `NSURLRequest`, not just per `NSURLSession`. Some of those policies might be useful in situations when you don't have control over the server, or when your app is offline and you want to [show expired images](https://github.com/kean/Nuke/wiki/FAQ#my-app-is-offline-and-cached-images-are-not-showing) without revalidation.
 
-- Set a custom `NSURLCache` per `NSURLSession`. You can change cache's memory and disk capacity. You can also store, read and remove cached responses directly from `NSURLCache`.
-- Use a custom request cache policy ([`NSURLRequestCachePolicy`](https://developer.apple.com/library/ios/documentation/Cocoa/Reference/Foundation/Classes/NSURLRequest_Class/#//apple_ref/c/tdef/NSURLRequestCachePolicy)) either per `NSURLRequest` or `NSURLSession`. This might be useful in situations when you don't have control over the server, or when your app is offline and you want to [show expired images](https://github.com/kean/Nuke/wiki/FAQ#my-app-is-offline-and-cached-images-are-not-showing) without revalidation.
-- Prevent caching of specific URLs or modify cached responses by implementing `URLSessionSession(_:dataTask:willCacheResponse:completionHandler:)` from `NSURLSessionDataDelegate`. Note that this method is called only if the `NSURLProtocol` handling the request decides to cache the response.
+`NSURLSession` also provides a comprehensive set of delegate methods. One those methods is `URLSessionSession(_:dataTask:willCacheResponse:completionHandler:)` from `NSURLSessionDataDelegate` which might be used to prevent caching of specific URLs, providing a custom `userInfo` for cache responses and more. Note that this method is called only if the `NSURLSession` decides to cache the response. You can't use it to force `NSURLSession` to cache responses which headers explicitly disable caching.
+
+One of the great things about `NSURLSession` is that the application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a fresh cached response in `NSURLCache` it would be always served immediately, no matter how many HTTP connections are opened at the moment.
+
+*Again, I've just scratched the surface here, definitely check out [URL Session Programming Guide](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html#//apple_ref/doc/uid/10000165-BCICJDHA) if you haven't done that yet.*
 
 # Memory Cache
 
@@ -102,3 +104,4 @@ The downside of a separate memory cache is that it doesn't have any revalidation
 6. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
 7. [Cache-Control HTTP Headers](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html)
 8. [Wikipedia: Web Cache](https://en.wikipedia.org/wiki/Web_cache)
+9. [From NSURLConnection to NSURLSession](https://www.objc.io/issues/5-ios7/from-nsurlconnection-to-nsurlsession/)
