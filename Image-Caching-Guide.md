@@ -8,14 +8,14 @@ In addition to on-disk cache Nuke has a separate in-memory cache for fast access
 
 # HTTP Caching
 
-In order to enable HTTP caching your server should provide each response with a proper [`Cache-Control`](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html) header. Every resource can have unique headers.
+In order to enable HTTP caching your server should provide each response with a proper [`Cache-Control`](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html) header.
 
 HTTP cache is quite flexible. It allows server to:
 
-- Set an expiration age (`Expires`, `max-age`) for responses
-- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses (or responses that must always be revalidated) with the server. It allows application to update cached responses when they change on the server. If the response hasn't changed the data won't be downloaded again.
+- Set restrictions on what responses are cacheable
+- Set an expiration age for responses either using `Expires` or `max-age`
+- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses (some must always be revalidated) with the server. It allows application to update cached responses when they change on the server. If the response hasn't changed the data won't be downloaded again.
 - Force cache revalidation on each load request
-- Disable caching entirely for particular responses
 
 *I can't possibly cover even a fraction of this topic here. For more info about HTTP caching see some [guides from the references](#references).*
 
@@ -90,3 +90,4 @@ The downside of a separate memory cache is that it doesn't have any revalidation
 4. [A Guide to HTTP Cache Control](https://www.keycdn.com/blog/a-guide-to-http-cache-headers/)
 5. [Better Explained: How To Optimize Your Site With HTTP Caching](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/)
 6. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
+7. [Cache-Control HTTP Headers](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html)
