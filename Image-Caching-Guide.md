@@ -10,7 +10,7 @@ In addition to on-disk cache Nuke has a separate in-memory cache for fast access
 
 In order to enable HTTP caching your server should provide each response with proper cache control headers. Every resource can have unique caching headers.
 
-HTTP cache control is quite flexible. It allows you to:
+HTTP cache control is quite flexible. It allows server to:
 
 - Set an expiration age (`max-age`) for responses
 - Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It allows you to update cached responses when they change on the server. If the response hasn't changed you would not have to download data again.
@@ -43,10 +43,9 @@ Make sure to comply with those rules!
 
 # NSURLSession
 
-`NSURLSession` is a huge improvement for the Foundation's URL Loading System. Its main advantages over `NSURLConnection` are:
+`NSURLSession` is a huge improvement for the Foundation's URL Loading System. It has many advantages over `NSURLConnection`. It has an ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
 
-- The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
-- The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
+TODO: The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
 
 # Controlling Caching
 
