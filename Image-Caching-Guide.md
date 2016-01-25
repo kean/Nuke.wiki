@@ -6,7 +6,19 @@ Why HTTP caching? It's an industry standard that fits the needs of most users. H
 
 If you are trying to implement your own caching methodology you are probably doing it wrong.
 
-# Image Caching and `NSURLCache`
+# HTTP Caching
+
+In order to enable HTTP caching your server should provide each response with proper cache control headers. Every resource can have a unique caching headers. 
+
+HTTP cache control is quite flexible. It allows you to:
+
+- Set an expiration age (`max-age`) for responses
+- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It would allow you to update cached responses when they change on the server. And at the same time, if the response hasn't changed you would not have to download it again.
+- Disable caching entirely for particular images
+
+*For more info about HTTP caching see [referenced guides](#references).*
+
+# Image Caching and NSURLCache
 
 > The NSURLCache class implements the caching of responses to URL load requests by mapping NSURLRequest objects to NSCachedURLResponse objects. It provides a composite in-memory and on-disk cache.
 
@@ -29,7 +41,7 @@ Make sure to comply with those rules!
 
 The downside of `NSURLCache` is that its in-memory cache is not very useful for us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache with decompressed images ready for display.
 
-# Image Caching and `NSCache`
+# Image Caching and NSCache
 
 `NSCache` is a `Foundation` class that provides in-memory caching. `Nuke` uses instance of `NSCache` class to store decompressed (and processed) images.
 
@@ -53,14 +65,14 @@ This configuration will provide arguably the best `NSCache` performance. Memory 
 
 The downside of a separate memory cache is that it doesn't have any revalidation mechanisms. It's fine for most use cases, because `NSCache` evicts objects rather frequently. If you need more control over memory cache revalidation `Nuke` has some tools for you (see `ImageMemoryCache` for more info).
 
-# Image Caching and `NSURLSession`
+# Image Caching and NSURLSession
 
 `NSURLSession` is a huge improvement for the Foundation URL loading system. Its main advantages over `NSURLConnection` considering image fetching/caching are:
 
 - The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
 - The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
 
-# References
+# <a name="references"></a>References
 
 1. [RFC 7234. HTTP/1.1 Caching](https://tools.ietf.org/html/rfc7234)
 2. [URL Loading System Programming Guide. Understanding cache control.](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE)
