@@ -2,9 +2,9 @@
 
 Caching is a crucial way to improve performance in mobile environment. Many third-party libraries try to reinvent it. [Nuke](https://github.com/kean/Nuke) does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and [NSURLCache](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/). 
 
-Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`) which are essential for non-trivial apps. And chances are that your server already supports it.
+Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for cache control (`ETag`, `last-modified`, `max-age`). And chances are that your server already supports it.
 
-In addition to on-disk cache Nuke has a separate in-memory cache for fast access to images that are ready for display.
+In addition to on-disk cache Nuke has a separate in-memory cache for fast access to decompressed images that are ready for display.
 
 # HTTP Caching
 
@@ -13,12 +13,12 @@ In order to enable HTTP caching your server should provide each response with pr
 HTTP cache control is quite flexible. It allows you to:
 
 - Set an expiration age (`max-age`) for responses
-- Provide validators (`ETag`, `last-modified`) that are used to validate expired responses with the server. It allows you to update cached responses when they change on the server. If the response hasn't changed you would not have to download data again.
+- Provide validators ([`ETag`](https://en.wikipedia.org/wiki/HTTP_ETag), `last-modified`) that are used to validate expired responses with the server. It allows you to update cached responses when they change on the server. If the response hasn't changed you would not have to download data again.
 - Disable caching entirely for particular responses
 
-*For more info about HTTP caching see [referenced guides](#references).*
+*I can't possibly cover even a fraction of this topic here. For more info about HTTP caching see some [guides from the references](#references).*
 
-# Image Caching and NSURLCache
+# NSURLCache
 
 > The NSURLCache class implements the caching of responses to URL load requests by mapping NSURLRequest objects to NSCachedURLResponse objects. It provides a composite in-memory and on-disk cache.
 
@@ -41,18 +41,26 @@ According to the [Apple documentation](https://developer.apple.com/library/ios/d
 
 Make sure to comply with those rules!
 
-# Image Caching and NSURLSession
+# NSURLSession
 
-`NSURLSession` is a huge improvement for the Foundation URL loading system. Its main advantages over `NSURLConnection` considering image fetching/caching are:
+`NSURLSession` is a huge improvement for the Foundation's URL Loading System. Its main advantages over `NSURLConnection` are:
 
 - The ability to provide per session cache, cache policy, request options and other parameters rather than sharing them across the app.
 - The application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a cached response in `NSURLCache` and the protocol cache policy states that it can be served to the application without revalidation it would be served immediately, no matter how many HTTP connections are opened at the moment.
+
+# Controlling Caching
+
+There are multiple ways to control caching within the application. Here's an incomplete list of what you can do:
+
+- Set a custom `NSURLCache` per `NSURLSession`. You can change cache's memory and disk capacity. You can also store, read and remove cached responses directly from `NSURLCache`.
+- Use a custom request cache policy ([`NSURLRequestCachePolicy`](https://developer.apple.com/library/ios/documentation/Cocoa/Reference/Foundation/Classes/NSURLRequest_Class/#//apple_ref/c/tdef/NSURLRequestCachePolicy)) either per `NSURLRequest` or `NSURLSession`. This might be useful in situations when you don't have control over the server, or when your app is offline and you want to [show expired images](https://github.com/kean/Nuke/wiki/FAQ#my-app-is-offline-and-cached-images-are-not-showing) without revalidation.
+- Prevent caching of specific URLs or modify cached responses by implementing `URLSessionSession(_:dataTask:willCacheResponse:completionHandler:)` from `NSURLSessionDataDelegate`. Note that this method is called only if the `NSURLProtocol` handling the request decides to cache the response.
 
 # Image Caching and NSCache
 
 The downside of `NSURLCache` is that its in-memory cache is not very useful for us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache with decompressed images ready for display.
 
-`NSCache` is a `Foundation` class that provides in-memory caching. `Nuke` uses instance of `NSCache` class to store decompressed (and processed) images.
+`NSCache` is a `Foundation` class that provides in-memory caching. This class is very straightforward to use, however it has some caveats. 
 
 Starting with iOS 7 `NSCache` will no longer remove cached objects automatically unless you explicitly set either its `totalCostLimit` or `countLimit`. The total cost limit is more flexible than the count limit. However, it also requires clients to provide a reasonable cost with which to associate the cached objects, or else `NSCache` won't be able to remove cached objects properly.
 
