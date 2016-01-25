@@ -6,7 +6,7 @@ Why HTTP caching? It's an industry standard that fits the needs of most users. H
 
 In addition to on-disk cache Nuke has a separate in-memory cache for fast access to decompressed images that are ready for display.
 
-*This guide focuses on images, but it most certainly applies to other areas too.*
+*This guide focuses on images, but it most certainly applies to other areas too. It covers a broad range of topics. Its purpose is to answer some of the common questions about caching, and to provide references to a much more comprehensive sources.*
 
 # HTTP Caching
 
@@ -29,7 +29,7 @@ ETag: "686897696a7c876b7e"
 
 This response is cacheable and it's going to be *fresh* for 1 hour. When the response becomes *stale*, your application needs to validate it by making a *conditional* request using the `If-Modified-Since` and/or `If-None-Match` headers. If the response is still fresh the server will return status code `304 Not Modified` to instruct the client to use cached data, or it would return `200 OK` with changed data otherwise.
 
-*I can't possibly cover even a fraction of this topic here. For more info about HTTP caching see some [guides from the references](#references).*
+*It's just a fraction of the topic. For more info about HTTP caching see some the [guides from the reference list](#references).*
 
 # Foundation's URL Loading System
 
@@ -54,7 +54,7 @@ Your app should already comply to most of them by default (for instance, the ses
 
 # Configuring Caching
 
-Let's dive deeper into URL Loading System and see which parts of it we can adjust to fit our needs.
+Let's a little dive deeper into URL Loading System and see which parts of it we can use to modify its caching behaviour.
 
 One of the classes in this system is an [`NSURLCache`](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/) which is a part of cache management. It provides a composite in-memory and on-disk cache. It provides methods to configure cache size and its location on disk. It also has methods to manage `NSCachedURLResponse` objects that contain the cached responses. This class isn't that useful by itself.
 
@@ -62,7 +62,7 @@ The primary interface for URL Loading System is [`NSURLSession`](https://develop
 
 [`NSURLRequestCachePolicy`](https://developer.apple.com/library/ios/documentation/Cocoa/Reference/Foundation/Classes/NSURLRequest_Class/#//apple_ref/c/tdef/NSURLRequestCachePolicy) can also be set per `NSURLRequest`, not just per `NSURLSession`. Some of those policies might be useful in situations when you don't have control over the server, or when your app is offline and you want to [show expired images](https://github.com/kean/Nuke/wiki/FAQ#my-app-is-offline-and-cached-images-are-not-showing) without revalidation.
 
-`NSURLSession` also provides a comprehensive set of delegate methods. One those methods is `URLSessionSession(_:dataTask:willCacheResponse:completionHandler:)` from `NSURLSessionDataDelegate` which might be used to prevent caching of specific URLs, providing a custom `userInfo` for cache responses and more. Note that this method is called only if the `NSURLSession` decides to cache the response. You can't use it to force `NSURLSession` to cache responses which headers explicitly disable caching.
+`NSURLSession` also provides a comprehensive set of delegate methods. One those methods is [`URLSessionSession(_:dataTask:willCacheResponse:completionHandler:)`](https://developer.apple.com/library/ios/documentation/Foundation/Reference/NSURLSessionDataDelegate_protocol/index.html#//apple_ref/occ/intfm/NSURLSessionDataDelegate/URLSession:dataTask:willCacheResponse:completionHandler:) from `NSURLSessionDataDelegate` which might be used to prevent caching of specific URLs, providing a custom `userInfo` for cache responses and more. Note that this method is called only if the `NSURLSession` decides to cache the response. You can't use it to force `NSURLSession` to cache responses which headers explicitly disable caching.
 
 One of the great things about `NSURLSession` is that the application no longer have to provide its own way of limiting a number of concurrent connections. You can now simply set `HTTPMaximumConnectionsPerHost` property of the `NSURLSessionConfiguration`. The `HTTPMaximumConnectionsPerHost` property only limits the number of HTTP connections and not the number of concurrent session tasks (`NSURLSessionTask`). Given that, if there is a fresh cached response in `NSURLCache` it would be always served immediately, no matter how many HTTP connections are opened at the moment.
 
