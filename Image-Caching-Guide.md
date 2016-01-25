@@ -56,7 +56,7 @@ There are multiple ways to control caching within the application. Here's an inc
 - Use a custom request cache policy ([`NSURLRequestCachePolicy`](https://developer.apple.com/library/ios/documentation/Cocoa/Reference/Foundation/Classes/NSURLRequest_Class/#//apple_ref/c/tdef/NSURLRequestCachePolicy)) either per `NSURLRequest` or `NSURLSession`. This might be useful in situations when you don't have control over the server, or when your app is offline and you want to [show expired images](https://github.com/kean/Nuke/wiki/FAQ#my-app-is-offline-and-cached-images-are-not-showing) without revalidation.
 - Prevent caching of specific URLs or modify cached responses by implementing `URLSessionSession(_:dataTask:willCacheResponse:completionHandler:)` from `NSURLSessionDataDelegate`. Note that this method is called only if the `NSURLProtocol` handling the request decides to cache the response.
 
-# Image Caching and NSCache
+# Memory Cache
 
 The downside of `NSURLCache` is that its in-memory cache is not very useful for us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache with decompressed images ready for display.
 
