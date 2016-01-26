@@ -1,8 +1,8 @@
 # Overview
 
-Caching is a great way to improve application performance and end-user experience. Some popular iOS libraries try to reinvent caching, especially when it comes to storing images. They frequently overlook [HTTP caching](https://tools.ietf.org/html/rfc7234) in [Foundation's URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html).
+Caching is a great way to improve application performance and end-user experience. Some popular iOS libraries try to reinvent caching, especially when it comes to storing images. They frequently overlook [HTTP cache](https://tools.ietf.org/html/rfc7234) in [Foundation's URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html).
 
-Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for caching and chances are that your server already supports it.
+Why HTTP cache? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for caching and chances are that your server already supports it.
 
 In addition to on-disk cache it's imperative to have a separate in-memory cache for fast access to decompressed images that are ready for display.
 
