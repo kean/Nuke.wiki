@@ -23,7 +23,8 @@ Here's an example of what you should look for in HTTP response headers:
 ```
 HTTP/1.1 200 OK
 Cache-Control: public, max-age=3600
-Last-Modified: Mon, 25 Jan 2016 17:45:57 GMT
+Expires: Mon, 26 Jan 2016 17:45:57 GMT
+Last-Modified: Mon, 12 Jan 2016 17:45:57 GMT
 ETag: "686897696a7c876b7e"
 ```
 
@@ -113,8 +114,5 @@ The downside of a separate memory cache is that it doesn't have any revalidation
 2. [RFC 7234. HTTP/1.1 Caching](https://tools.ietf.org/html/rfc7234)
 3. [Cache-Control HTTP Headers](https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9)
 4. [URL Loading System Programming Guide. Understanding cache control.](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE)
-5. [A Guide to HTTP Cache Control](https://www.keycdn.com/blog/a-guide-to-http-cache-headers/)
-6. [Better Explained: How To Optimize Your Site With HTTP Caching](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/)
 7. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
-8. [Wikipedia: Web Cache](https://en.wikipedia.org/wiki/Web_cache)
-9. [From NSURLConnection to NSURLSession](https://www.objc.io/issues/5-ios7/from-nsurlconnection-to-nsurlsession/)
+8. [From NSURLConnection to NSURLSession](https://www.objc.io/issues/5-ios7/from-nsurlconnection-to-nsurlsession/)
