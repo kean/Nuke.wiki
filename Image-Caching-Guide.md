@@ -1,12 +1,12 @@
 # Overview
 
-Caching is a great way to improve application performance and end-user experience. Many iOS libraries try to reinvent it. [Nuke](https://github.com/kean/Nuke) does not, it relies on [HTTP caching](https://tools.ietf.org/html/rfc7234) and [Foundation's URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html).
+Caching is a great way to improve application performance and end-user experience. Some popular iOS libraries try to reinvent caching, especially when it comes to storing images. They frequently overlook [HTTP caching](https://tools.ietf.org/html/rfc7234) in [Foundation's URL Loading System](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html).
 
-Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for caching. And chances are that your server already supports it.
+Why HTTP caching? It's an industry standard that fits the needs of most users. HTTP provides all kinds of tools for caching and chances are that your server already supports it.
 
-In addition to on-disk cache Nuke has a separate in-memory cache for fast access to decompressed images that are ready for display.
+In addition to on-disk cache it's imperative to have a separate in-memory cache for fast access to decompressed images that are ready for display.
 
-*This guide focuses on images, but it most certainly applies to the other areas too. It covers a broad range of topics. Its purpose is to answer some of the common questions about caching, and to provide references to a much more comprehensive sources.*
+*This guide focuses on images, but it most certainly applies to the other areas too. Its purpose is to answer some of the common questions about caching, and to provide references to a much more comprehensive sources.*
 
 > TL;DR
 > - Each resource can define its caching policy via HTTP cache headers
@@ -37,7 +37,7 @@ ETag: "686897696a7c876b7e"
 
 This response is cacheable and it's going to be *fresh* for 1 hour. When the response becomes *stale*, the client validates it by making a *conditional* request using the `If-Modified-Since` and/or `If-None-Match` headers. If the response is still fresh the server returns status code `304 Not Modified` to instruct the client to use cached data, or it would return `200 OK` with a new data otherwise.
 
-Most of the images are static assets that will not change in the future. The most viable caching strategy in this case is an *aggressive* caching. In this case the server should simply set the `Cache-Control` header with a `max-age` value of a year in the future from the time of the request. It is recommended that `Expires` should be set to a similar value.
+Most of the images are static assets that will not change in the future. The most viable caching strategy in this case is an *aggressive* caching. The server should simply set the `Cache-Control` header with a `max-age` value of a year in the future from the time of the request. It is recommended that `Expires` should be set to a similar value.
 
 ```
 Cache-Control:public; max-age=31536000
