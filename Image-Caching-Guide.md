@@ -81,29 +81,31 @@ One of the other great things about `NSURLSession` is that it has its own way of
 
 # Memory Cache
 
-The downside of `NSURLCache` is that its in-memory cache is not very useful for us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache with decompressed images ready for display.
+The downside of `NSURLCache` is that its in-memory cache is not very useful to us because it stores instances of `NSCachedURLResponse` class which contain unprocessed `NSData`. We don't want to pollute our precious RAM with that. What we need is a memory cache for fast access to decompressed images ready for display. That's why Nuke has a separate in-memory cache defined in `ImageMemoryCaching` protocol. Its implementation is based on Foundation's `NSCache` class. This class is very straightforward to use, however it has some caveats. 
 
-`NSCache` is a `Foundation` class that provides in-memory caching. This class is very straightforward to use, however it has some caveats. 
+Starting with iOS 7 `NSCache` will no longer remove cached objects automatically unless you explicitly set either its `totalCostLimit` or `countLimit`. The total cost limit is more flexible than the count limit, however, it requires clients to provide a reasonable cost with which to associate each cached object.
 
-Starting with iOS 7 `NSCache` will no longer remove cached objects automatically unless you explicitly set either its `totalCostLimit` or `countLimit`. The total cost limit is more flexible than the count limit. However, it also requires clients to provide a reasonable cost with which to associate the cached objects, or else `NSCache` won't be able to remove cached objects properly.
-
-The obvious total cost limit is the number of bytes in memory that are available for caching. The total cost limit may be computed as a proportion of available memory:
+The obvious total cost limit is the number of bytes in memory. It may be computed as a proportion of available memory:
 ```swift
-let physicalMemory = Double(NSProcessInfo.processInfo().physicalMemory)
-let ratio = physicalMemory <= (1024 * 1024 * 512 /* 512 Mb */) ? 0.1 : 0.2
-let limit = physicalMemory * ratio
-return limit > Double(Int.max) ? Int.max : Int(limit)
+func recommendedCacheTotalLimit() -> Int {
+    let physicalMemory = NSProcessInfo.processInfo().physicalMemory
+    let ratio = physicalMemory <= (1024 * 1024 * 512 /* 512 Mb */) ? 0.1 : 0.2
+    let limit = physicalMemory / UInt64(1 / ratio)
+    return limit > UInt64(Int.max) ? Int.max : Int(limit)
+}
 ```
-Now lets compute a cost for `UIImage` object. Most of the space taken by `UIImage` is a bitmap which is a good indicator of how much memory is going to be used:
+Now lets compute a cost for `UIImage` object. Most of the space taken by `UIImage` is a bitmap which can be used to approximate its size in memory:
 ```swift
-let imageRef = image.CGImage
-let bits = CGImageGetWidth(imageRef) * CGImageGetHeight(imageRef) * CGImageGetBitsPerPixel(imageRef)
-let cost = bits / 8 // Cost in bytes
+func costForImage(image: UIImage) -> Int {
+    let imageRef = image.CGImage
+    let bits = CGImageGetWidth(imageRef) * CGImageGetHeight(imageRef) * CGImageGetBitsPerPixel(imageRef)
+    return bits / 8 // Cost in bytes
+}
 ```
 
-This configuration will provide arguably the best `NSCache` performance. Memory cache will hold a lot of images while still being under the certain limit. `Nuke` will also immediately dispose of all the memory cached images when you receive a memory warning.
+This configuration will provide arguably the best `NSCache` performance. Memory cache will hold a lot of images while still being under the certain limit. Nuke will also immediately dispose of all the cached images when the app receives a memory warning.
 
-The downside of a separate memory cache is that it doesn't have any revalidation mechanisms. It's fine for most use cases, because `NSCache` evicts objects rather frequently. If you need more control over memory cache revalidation `Nuke` has some tools for you (see `ImageMemoryCache` for more info).
+The downside of a separate memory cache is that it doesn't have any revalidation mechanisms. It's fine for most use cases, because `NSCache` evicts objects rather frequently. If you need more control over memory cache revalidation `Nuke` has some tools for you (see `ImageMemoryCache` and `ImageRequest` for more info).
 
 # <a name="references"></a>References
 
