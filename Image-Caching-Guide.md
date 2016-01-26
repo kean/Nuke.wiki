@@ -8,6 +8,13 @@ In addition to on-disk cache Nuke has a separate in-memory cache for fast access
 
 *This guide focuses on images, but it most certainly applies to the other areas too. It covers a broad range of topics. Its purpose is to answer some of the common questions about caching, and to provide references to a much more comprehensive sources.*
 
+> TL;DR
+> - Each resource can define its caching policy via HTTP cache headers
+> - HTTP cache supports expiration and validation of cached responses
+> - Foundation's URL Loading System supports HTTP caching
+> - You have multiple ways to modify URL Loading System cache management
+> - NSCache is used for in-memory cache, it requires proper configuration (total cost limit, cost per object)
+
 # HTTP Caching
 
 There are several aspects of HTTP related to caching. In order to enable HTTP caching the server should attach proper cache headers to each response specifying the desired cache behaviour.
