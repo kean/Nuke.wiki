@@ -6,30 +6,37 @@ Why HTTP caching? It's an industry standard that fits the needs of most users. H
 
 In addition to on-disk cache Nuke has a separate in-memory cache for fast access to decompressed images that are ready for display.
 
-*This guide focuses on images, but it most certainly applies to other areas too. It covers a broad range of topics. Its purpose is to answer some of the common questions about caching, and to provide references to a much more comprehensive sources.*
+*This guide focuses on images, but it most certainly applies to the other areas too. It covers a broad range of topics. Its purpose is to answer some of the common questions about caching, and to provide references to a much more comprehensive sources.*
 
 # HTTP Caching
 
-In order to enable HTTP caching your server should attach proper cache headers to each response specifying the desired cache behaviour.
+There are several aspects of HTTP related to caching. In order to enable HTTP caching the server should attach proper cache headers to each response specifying the desired cache behaviour.
 
-HTTP cache is quite flexible. It allows server to:
+HTTP cache is quite flexible. It allows servers to:
 
-- Set restrictions on what responses are cacheable
-- Set an expiration age for responses either using `max-age` (part of composite [`Cache-Control`](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html) header) or `Expires`
+- Set restrictions on which responses are cacheable
+- Set an expiration age for responses either using `max-age` (part of composite [`Cache-Control`](https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9) header) and/or `Expires`
 - Provide validators (`ETag`, `Last-Modified`) that are used to check stale responses with the server
 - Force revalidation on each request
 
-Here's a simple example of what you should look for in HTTP response headers:
+Here's an example of what you should look for in HTTP response headers:
 ```
 HTTP/1.1 200 OK
 Cache-Control: public, max-age=3600
-Last-Modified: Mon, 25 Jan 2015 17:45:57 GMT
+Last-Modified: Mon, 25 Jan 2016 17:45:57 GMT
 ETag: "686897696a7c876b7e"
 ```
 
-This response is cacheable and it's going to be *fresh* for 1 hour. When the response becomes *stale*, your application needs to validate it by making a *conditional* request using the `If-Modified-Since` and/or `If-None-Match` headers. If the response is still fresh the server will return status code `304 Not Modified` to instruct the client to use cached data, or it would return `200 OK` with changed data otherwise.
+This response is cacheable and it's going to be *fresh* for 1 hour. When the response becomes *stale*, the client validates it by making a *conditional* request using the `If-Modified-Since` and/or `If-None-Match` headers. If the response is still fresh the server returns status code `304 Not Modified` to instruct the client to use cached data, or it would return `200 OK` with a new data otherwise.
 
-*It's just a fraction of the topic. For more info about HTTP caching see some the [guides from the reference list](#references).*
+Most of the images are static assets that will not change in the future. The most viable caching strategy in this case is an *aggressive* caching. In this case the server should simply set the `Cache-Control` header with a `max-age` value of a year in the future from the time of the request. It is recommended that `Expires` should be set to a similar value.
+
+```
+Cache-Control:public; max-age=31536000
+Expires: Mon, 25 Jan 2017 17:45:57 GMT
+```
+
+*For more info about HTTP caching see some of the [guides from the reference list](#references) including [this one](https://devcenter.heroku.com/articles/increasing-application-performance-with-http-cache-headers).*
 
 # Foundation's URL Loading System
 
@@ -98,10 +105,10 @@ The downside of a separate memory cache is that it doesn't have any revalidation
 
 1. [Increasing Application Performance with HTTP Cache Headers](https://devcenter.heroku.com/articles/increasing-application-performance-with-http-cache-headers)
 2. [RFC 7234. HTTP/1.1 Caching](https://tools.ietf.org/html/rfc7234)
-3. [URL Loading System Programming Guide. Understanding cache control.](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE)
-4. [A Guide to HTTP Cache Control](https://www.keycdn.com/blog/a-guide-to-http-cache-headers/)
-5. [Better Explained: How To Optimize Your Site With HTTP Caching](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/)
-6. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
-7. [Cache-Control HTTP Headers](http://condor.depaul.edu/dmumaugh/readings/handouts/SE435/HTTP/node24.html)
+3. [Cache-Control HTTP Headers](https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.9)
+4. [URL Loading System Programming Guide. Understanding cache control.](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/Concepts/CachePolicies.html#//apple_ref/doc/uid/20001843-BAJEAIEE)
+5. [A Guide to HTTP Cache Control](https://www.keycdn.com/blog/a-guide-to-http-cache-headers/)
+6. [Better Explained: How To Optimize Your Site With HTTP Caching](http://betterexplained.com/articles/how-to-optimize-your-site-with-http-caching/)
+7. [Google Developers: HTTP caching](https://developers.google.com/web/fundamentals/performance/optimizing-content-efficiency/http-caching?hl=en)
 8. [Wikipedia: Web Cache](https://en.wikipedia.org/wiki/Web_cache)
 9. [From NSURLConnection to NSURLSession](https://www.objc.io/issues/5-ios7/from-nsurlconnection-to-nsurlsession/)
