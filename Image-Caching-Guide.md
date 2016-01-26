@@ -46,7 +46,7 @@ Expires: Mon, 25 Jan 2017 17:45:57 GMT
 
 *For more info about HTTP caching see some of the [guides from the reference list](#references) including [this one](https://devcenter.heroku.com/articles/increasing-application-performance-with-http-cache-headers).*
 
-# Foundation's URL Loading System
+# Caching in Foundation's URL Loading System
 
 Foundation framework provides [a set of classes](https://developer.apple.com/library/mac/documentation/Cocoa/Conceptual/URLLoadingSystem/URLLoadingSystem.html#//apple_ref/doc/uid/10000165-BCICJDHA) for communicating with the servers using standard internet protocols including HTTP. It also implements cache management:
 
