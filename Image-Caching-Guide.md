@@ -71,7 +71,11 @@ Your app should already comply to most of them by default (for instance, the ses
 
 Let's dive a little deeper into URL Loading System and see which parts of it we can use to modify its caching behaviour.
 
+#### NSURLCache
+
 One of the classes in this system is a [NSURLCache](https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSURLCache_Class/) which is a part of cache management. It provides a composite in-memory and on-disk cache. It provides methods to configure cache size and its location on disk. It also has methods to manage `NSCachedURLResponse` objects that contain the cached responses. This class isn't that useful by itself.
+
+#### NSURLSession
 
 The primary interface for URL Loading System is [NSURLSession](https://developer.apple.com/library/ios/documentation/Foundation/Reference/NSURLSession_class/). It is a [huge improvement](https://www.objc.io/issues/5-ios7/from-nsurlconnection-to-nsurlsession/) over `NSURLConnection` which was deprecated in iOS 9. Some of those improvements apply to caching too. `NSURLSession` gives you a way to provide per-session cache (`NSURLCache`), cache policy (`NSURLRequestCachePolicy`), and some other options.
 
