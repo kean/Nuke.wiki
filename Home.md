@@ -2,7 +2,7 @@
 
 ## Getting Started
 
-* [API Documentation](http://cocoadocs.org/docsets/Nuke/)
+* [API Reference](http://kean.github.io/Nuke/docs/ios/)
 * [Supported Platforms](https://github.com/kean/Nuke/wiki/Supported-Platforms)
 
 ## Support
