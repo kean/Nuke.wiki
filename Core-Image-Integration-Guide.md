@@ -68,18 +68,27 @@ let processedImage = image.applyFilter(filter)
 Nuke defines `ImageProcessing` protocol. Here's an example of a blur filter that implements `ImageProcessing` protocol and uses our new extensions:
 
 ```swift
-public class ImageFilterGaussianBlur: ImageProcessing {
+/// Blurs image using CIGaussianBlur filter.
+public struct ImageFilterGaussianBlur: ImageProcessing {
+    /// Blur radius.
     public let radius: Int
+    
+    /**
+     Initializes the receiver with a blur radius.
+     
+     - parameter radius: Blur radius, default value is 8.
+     */
     public init(radius: Int = 8) {
         self.radius = radius
     }
-
-    public func processImage(image: UIImage) -> UIImage? {
-        return image.applyFilter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : self.radius]))
+    
+    /// Applies CIGaussianBlur filter to the image.
+    public func process(image: UIImage) -> UIImage? {
+        return image.applyFilter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : radius]))
     }
 }
 
-// We need to be able to compare filters for equivalence to cache processed images
+/// Compares two filters based on their radius.
 public func ==(lhs: ImageFilterGaussianBlur, rhs: ImageFilterGaussianBlur) -> Bool {
     return lhs.radius == rhs.radius
 }
