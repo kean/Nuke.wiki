@@ -1,1 +1,1 @@
-Article moved to http://outscope.net/blog/image-caching
+Article moved to https://kean.github.io/blog/image-caching
