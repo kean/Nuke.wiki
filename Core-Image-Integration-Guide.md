@@ -65,40 +65,33 @@ let processedImage = image.applyFilter(filter)
 
 # Core Image in Nuke
 
-Nuke defines `ImageProcessing` protocol. Here's an example of a blur filter that implements `ImageProcessing` protocol and uses our new extensions:
+Here's an example of a blur filter that implements Nuke's `Processing` protocol and uses our new extensions:
 
 ```swift
 /// Blurs image using CIGaussianBlur filter.
-public struct ImageFilterGaussianBlur: ImageProcessing {
-    /// Blur radius.
-    public let radius: Int
+struct GaussianBlur: Processing 
+    private let radius: Int
     
-    /**
-     Initializes the receiver with a blur radius.
-     
-     - parameter radius: Blur radius, default value is 8.
-     */
-    public init(radius: Int = 8) {
+    /// Initializes the receiver with a blur radius.
+    init(radius: Int = 8) {
         self.radius = radius
     }
     
     /// Applies CIGaussianBlur filter to the image.
-    public func process(image: UIImage) -> UIImage? {
+    func process(image: UIImage) -> UIImage? {
         return image.applyFilter(CIFilter(name: "CIGaussianBlur", withInputParameters: ["inputRadius" : radius]))
     }
-}
 
-/// Compares two filters based on their radius.
-public func ==(lhs: ImageFilterGaussianBlur, rhs: ImageFilterGaussianBlur) -> Bool {
-    return lhs.radius == rhs.radius
+    /// Compares two filters based on their radius.
+    func ==(lhs: GaussianBlur, rhs: GaussianBlur) -> Bool {
+        return lhs.radius == rhs.radius
+    }
 }
 ```
 
-And again, that's just one way to do it. There is also a potential for adding conformance to the `ImageProcessing` protocol directly to the `CIFilter` class.
-
 # Performance Considerations
 
-- Chaining multiple `CIFilter` objects is much more efficient then using `ImageProcessorComposition` to combine multiple instances of `CoreImageFilter` class.
+- Chaining multiple `CIFilter` objects is much more efficient then using `ProcessorComposition` to combine multiple instances of `CoreImageFilter` class.
 - Don’t create a `CIContext` object every time you render.
 
 # References
