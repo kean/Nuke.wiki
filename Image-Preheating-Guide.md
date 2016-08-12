@@ -1,1 +1,0 @@
-Article moved to http://outscope.net/blog/image-preheating
