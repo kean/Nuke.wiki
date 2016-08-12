@@ -1,1 +1,0 @@
-Article moved to https://kean.github.io/blog/image-caching
